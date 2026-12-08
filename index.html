@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lydias Airline</title>
+<style>
+:root{--bg:#eef5f5;--ink:#10243a;--mut:#5d7083;--card:#fff;--sea:#0f766e;--sea2:#0b4f5c;--mango:#f5a623;--line:#d5e2e3;--bad:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1722;--ink:#e6f0f2;--mut:#93a8b5;--card:#12283a;--line:#23425a;--sea:#2bb3a6;--sea2:#1d6f80}}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:15px/1.5 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{font-family:Palatino,"Palatino Linotype",Georgia,serif;margin:.2em 0}
+nav{display:flex;gap:18px;align-items:center;padding:14px 5vw;background:var(--sea2);color:#fff;position:sticky;top:0;z-index:5}
+nav b{font:700 22px Palatino,Georgia,serif;margin-right:auto;cursor:pointer}nav a{color:#d9f3ef;cursor:pointer;text-decoration:none}
+main{max-width:1050px;margin:0 auto;padding:20px 5vw 60px}
+.hero{background:linear-gradient(120deg,var(--sea2),var(--sea));color:#fff;margin:0 -5vw 24px;padding:46px 5vw 70px}
+.hero h1{font-size:clamp(30px,6vw,52px);max-width:680px}.hero p{max-width:560px;opacity:.9}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.search{margin-top:-52px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;box-shadow:0 10px 30px #0b1f2a33;color:var(--ink)}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px;flex:1;min-width:130px}
+input,select,textarea{font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 14px}
+button.pri{background:var(--mango);border-color:var(--mango);color:#2b1b00;font-weight:700}
+button.dng{color:var(--bad)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mango)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.route{cursor:pointer}.route b{font-size:17px}.mut{color:var(--mut)}
+.fl{display:grid;grid-template-columns:1.2fr 2fr 1fr;gap:12px;align-items:center;margin:10px 0}
+.times{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}.times i{flex:1;border-top:2px dotted var(--mut);position:relative;min-width:40px}
+.price{text-align:right;font:700 22px Palatino,Georgia,serif;color:var(--sea)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.chip.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+.dates{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.dates button{min-width:92px;text-align:center}.dates .on{border:2px solid var(--sea)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs .on{background:var(--sea2);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}.kpis b{font:700 26px Palatino,Georgia,serif;display:block}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0}.bar span{width:130px;font-size:13px}.bar div{height:14px;background:var(--sea);border-radius:7px;min-width:3px}
+.col{display:flex;align-items:flex-end;gap:8px;height:130px}.col div{flex:1;text-align:center;font-size:11px}.col i{display:block;background:var(--mango);border-radius:4px 4px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line)}td input,td select{padding:4px;width:auto;max-width:110px}
+.scroll{overflow-x:auto}.narrow{max-width:380px;margin:30px auto}.ok{color:var(--sea)}.err{color:var(--bad)}
+.tick{border-left:8px solid var(--mango)}
+@media(max-width:720px){.fl,.two{grid-template-columns:1fr}.price{text-align:left}}
+@media print{nav,button{display:none}}
+</style></head><body>
+<nav><b onclick="go('home')">✈ Lydias Airline</b><a onclick="go('home')">Flights</a><a onclick="go('trips')">My trips</a><a onclick="go('admin')">Admin</a></nav>
+<main id="app"></main>
+<script>
+const AP={MNL:'Manila',CEB:'Cebu',BCD:'Bacolod',ILO:'Iloilo',DVO:'Davao',CRK:'Clark',KLO:'Kalibo',PPS:'Puerto Princesa',TAG:'Tagbilaran',CGY:'Cagayan de Oro'};
+const AL={'5J':'Cebu Pacific','PR':'Philippine Airlines','Z2':'AirAsia Philippines','2P':'PAL Express'};
+const ROUTES=[['MNL','CEB',85,1800],['MNL','BCD',75,1700],['MNL','ILO',70,1600],['MNL','DVO',110,2400],['MNL','KLO',60,1500],['MNL','PPS',80,2000],['MNL','TAG',75,1900],['MNL','CGY',95,2100],['CEB','BCD',45,1300],['CEB','DVO',65,1500],['CRK','CEB',90,2000]];
+const ADMIN_PW='admin123'; // change this before sharing
+const K='lydias_v1';
+let seed=42;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const peso=n=>'₱'+Math.round(n).toLocaleString('en-PH');
+const dlabel=s=>new Date(s+'T00:00').toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric'});
+const arr=(t,m)=>{let [h,mi]=t.split(':').map(Number),x=h*60+mi+m;return String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+const dur=m=>Math.floor(m/60)+'h '+m%60+'m';
+function gen(start,days,keys,al){const out=[],T=['06:00','09:30','13:15','17:40','20:20'];
+ ROUTES.forEach((r,i)=>[0,1].forEach(dir=>{const [a,b]=dir?[r[1],r[0]]:[r[0],r[1]];
+  Object.keys(AL).forEach((c,ci)=>{if(al&&al!==c||(i+ci)%2)return;
+   const t=T[(i+ci*2+dir)%5],no=c+(100+i*10+ci*2+dir);
+   for(let d=0;d<days;d++){const date=iso(addD(start,d)),k=no+date;if(keys.has(k))continue;keys.add(k);
+    out.push({id:k,al:c,no,from:a,to:b,date,dep:t,dur:r[2],price:Math.round(r[3]*(.8+ci*.12)*(.85+rnd()*.4)/10)*10,seats:180,sold:0,status:'On time'})}})}));return out}
+function init(){const f=gen(new Date(),14,new Set()),b=[];
+ for(let i=0;i<70;i++){const x=f[Math.floor(rnd()*f.length)],n=1+Math.floor(rnd()*3);x.sold+=n;
+  b.push({ref:'LYD'+(1000+i*7),fid:x.id,fl:{al:x.al,no:x.no,from:x.from,to:x.to,date:x.date,dep:x.dep,dur:x.dur},pax:Array(n).fill({n:'Guest'}),n,total:x.price*n+99,created:iso(addD(new Date(),-Math.floor(rnd()*7))),email:'guest'+i+'@mail.com',status:'Confirmed'})}
+ f.forEach(x=>x.sold+=Math.floor(rnd()*90));return{flights:f,bookings:b,log:[],auto:true}}
+let db;try{db=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!db)db=init();
+function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}}
+function autoSync(){if(!db.auto)return;const keys=new Set(db.flights.map(f=>f.id)),n=gen(new Date(),14,keys);if(n.length){db.flights.push(...n);db.log.unshift(new Date().toLocaleString()+' · Auto-sync added '+n.length+' flights');save()}}
+autoSync();
+const S={from:'MNL',to:'BCD',date:iso(addD(new Date(),1)),pax:1,al:'',sort:'price'};let AT='dash',sess=false;try{sess=sessionStorage.getItem('adm')=='1'}catch(e){}
+const go=h=>{location.hash=h;window.scrollTo(0,0)};
+const opts=(sel)=>Object.entries(AP).map(([k,v])=>`<option value="${k}"${k==sel?' selected':''}>${v} (${k})</option>`).join('');
+const minP=(a,b)=>{const p=db.flights.filter(f=>f.from==a&&f.to==b&&f.status!='Cancelled').map(f=>f.price);return p.length?Math.min(...p):null};
+
+function home(){return `<section class="hero"><h1>Island-hopping, made simple.</h1><p>Compare Cebu Pacific, Philippine Airlines, AirAsia Philippines and PAL Express in one search. Flights only, no extras.</p></section>
+<div class="card search"><label>From<select id="f">${opts(S.from)}</select></label><button onclick="swap()" aria-label="Swap">⇄</button><label>To<select id="t">${opts(S.to)}</select></label>
+<label>Date<input type="date" id="d" value="${S.date}" min="${iso(new Date())}"></label><label>Passengers<select id="p">${[1,2,3,4,5,6].map(n=>`<option${n==S.pax?' selected':''}>${n}</option>`).join('')}</select></label><button class="pri" onclick="search()">Search flights</button></div>
+<h2 style="margin-top:28px">Popular routes</h2><div class="grid">${ROUTES.slice(0,8).map(r=>`<div class="card route" onclick="S.from='${r[0]}';S.to='${r[1]}';search(1)"><b>${AP[r[0]]} to ${AP[r[1]]}</b><div class="mut">from ${peso(minP(r[0],r[1])||r[3])}</div></div>`).join('')}</div>`}
+function swap(){const a=$('f').value;$('f').value=$('t').value;$('t').value=a}
+function search(skip){if(!skip){S.from=$('f').value;S.to=$('t').value;S.date=$('d').value;S.pax=+$('p').value}
+ if(S.from==S.to||!S.date){alert('Choose two different airports and a date.');return}go('results')}
+function results(){const pool=db.flights.filter(f=>f.from==S.from&&f.to==S.to&&f.status!='Cancelled'&&f.seats-f.sold>=S.pax);
+ let L=pool.filter(f=>f.date==S.date&&(!S.al||f.al==S.al));L.sort((a,b)=>S.sort=='price'?a.price-b.price:a.dep.localeCompare(b.dep));
+ const strip=[-2,-1,0,1,2,3].map(n=>iso(addD(new Date(S.date+'T00:00'),n))).filter(d=>d>=iso(new Date())).map(d=>{const p=pool.filter(f=>f.date==d).map(f=>f.price);return `<button class="${d==S.date?'on':''}" onclick="S.date='${d}';render()">${dlabel(d)}<br><b>${p.length?peso(Math.min(...p)):'-'}</b></button>`}).join('');
+ return `<h2>${AP[S.from]} to ${AP[S.to]}</h2><div class="mut">${dlabel(S.date)} · ${S.pax} passenger${S.pax>1?'s':''} · <a href="#home">Change search</a></div>
+<div class="dates" style="margin:12px 0">${strip}</div>
+<div class="chips"><button class="chip ${!S.al?'on':''}" onclick="S.al='';render()">All airlines</button>${Object.entries(AL).map(([k,v])=>`<button class="chip ${S.al==k?'on':''}" onclick="S.al='${k}';render()">${v}</button>`).join('')}
+<select style="width:auto;margin-left:auto" onchange="S.sort=this.value;render()"><option value="price"${S.sort=='price'?' selected':''}>Lowest price</option><option value="time"${S.sort=='time'?' selected':''}>Earliest departure</option></select></div>
+${L.map(f=>`<div class="card fl"><div><b>${AL[f.al]}</b><div class="mut">${f.no} · ${f.status}</div></div>
+<div class="times">${f.dep}<i></i><span class="mut" style="font-size:13px">${dur(f.dur)} · Direct</span><i></i>${arr(f.dep,f.dur)}</div>
+<div><div class="price">${peso(f.price)}</div><div class="mut" style="text-align:right;font-size:12px">${f.seats-f.sold<=15?'Only '+(f.seats-f.sold)+' seats left':'per passenger'}</div><div style="text-align:right;margin-top:6px"><button class="pri" onclick="S.sel='${f.id}';go('book')">Select</button></div></div></div>`).join('')||'<div class="card">No flights match this date. Pick another day above or change the airline filter.</div>'}`}
+function book(){const f=db.flights.find(x=>x.id==S.sel);if(!f)return '<div class="card">Pick a flight first. <a href="#home">Search flights</a></div>';
+ return `<h2>Passenger details</h2><div class="card tick"><b>${AL[f.al]} ${f.no}</b> · ${AP[f.from]} to ${AP[f.to]}<br>${dlabel(f.date)} · ${f.dep} to ${arr(f.dep,f.dur)}</div>
+<div class="card" style="margin-top:12px">${Array.from({length:S.pax},(_,i)=>`<label>Passenger ${i+1} full name (as on ID)<input id="n${i}"></label><br>`).join('')}
+<div class="two"><label>Email<input id="em" type="email"></label><label>Mobile number<input id="ph"></label></div><br>
+<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="bag" style="width:auto" onchange="tot()"> Add 20 kg checked baggage (₱600 each)</label>
+<h3 id="tot" class="ok"></h3><div id="be" class="err"></div><button class="pri" onclick="pay()">Confirm and pay</button></div><script>tot()<\/script>`}
+function tot(){const f=db.flights.find(x=>x.id==S.sel),b=$('bag')&&$('bag').checked;S.total=(f.price+(b?600:0))*S.pax+99;$('tot').textContent='Total '+peso(S.total)+' (includes ₱99 booking fee)'}
+function pay(){const f=db.flights.find(x=>x.id==S.sel),pax=[];for(let i=0;i<S.pax;i++){const v=$('n'+i).value.trim();if(!v)return $('be').textContent='Enter the name of passenger '+(i+1)+'.';pax.push({n:v})}
+ if(!/\S+@\S+\.\S+/.test($('em').value))return $('be').textContent='Enter a valid email so we can send your ticket.';
+ const b={ref:'LYD'+Math.floor(10000+Math.random()*89999),fid:f.id,fl:{al:f.al,no:f.no,from:f.from,to:f.to,date:f.date,dep:f.dep,dur:f.dur},pax,n:S.pax,total:S.total,created:iso(new Date()),email:$('em').value.trim().toLowerCase(),phone:$('ph').value,status:'Confirmed'};
+ f.sold+=S.pax;db.bookings.push(b);save();S.last=b.ref;go('done')}
+function ticket(b){const f=b.fl;return `<div class="card tick" style="margin:10px 0"><b>${b.ref}</b> <span class="${b.status=='Confirmed'?'ok':'err'}">${b.status}</span><br>${AL[f.al]} ${f.no} · ${AP[f.from]} to ${AP[f.to]}<br>${dlabel(f.date)} · ${f.dep} to ${arr(f.dep,f.dur)}<br>Passengers: ${b.pax.map(p=>esc(p.n)).join(', ')} · ${peso(b.total)}</div>`}
+function done(){const b=db.bookings.find(x=>x.ref==S.last);return b?`<h2 class="ok">Booking confirmed</h2><p>Keep your reference <b>${b.ref}</b>. You can find this trip anytime under My trips.</p>${ticket(b)}<button onclick="print()">Print ticket</button> <button class="pri" onclick="go('home')">Book another flight</button>`:'<div class="card">No recent booking.</div>'}
+function trips(){const q=S.q||{};const r=q.ref?db.bookings.find(b=>b.ref==q.ref.toUpperCase().trim()&&b.email==q.em.toLowerCase().trim()):null;
+ return `<h2>My trips</h2><div class="card search" style="margin:0"><label>Booking reference<input id="qr" value="${esc(q.ref)}"></label><label>Email<input id="qe" value="${esc(q.em)}"></label><button class="pri" onclick="S.q={ref:$('qr').value,em:$('qe').value};render()">Find trip</button></div>
+${q.ref?(r?ticket(r)+(r.status=='Confirmed'?`<button class="dng" onclick="cancelB('${r.ref}')">Cancel booking</button>`:''):'<p class="err">No trip found. Check the reference and the email you booked with.</p>'):''}`}
+function cancelB(ref){const b=db.bookings.find(x=>x.ref==ref);if(!b||b.status!='Confirmed')return;b.status='Cancelled';const f=db.flights.find(x=>x.id==b.fid);if(f)f.sold=Math.max(0,f.sold-b.n);save();render()}
+
+/* ---------- ADMIN ---------- */
+function admin(){if(!sess)return `<div class="card narrow"><h2>Admin sign in</h2><label>Password<input id="pw" type="password" onkeydown="if(event.key=='Enter')login()"></label><br><button class="pri" onclick="login()">Sign in</button><p id="ae" class="err"></p><p class="mut">Demo password: admin123</p></div>`;
+ const T={dash:'Analytics',flights:'Flights',sched:'Schedule feed',bks:'Bookings'};
+ return `<div class="tabs">${Object.entries(T).map(([k,v])=>`<button class="${AT==k?'on':''}" onclick="AT='${k}';render()">${v}</button>`).join('')}<button style="margin-left:auto" onclick="go('home')">View client side</button><button onclick="sess=false;try{sessionStorage.removeItem('adm')}catch(e){};render()">Sign out</button></div>${({dash,flights,sched,bks})[AT]()}`}
+function login(){if($('pw').value==ADMIN_PW){sess=true;try{sessionStorage.setItem('adm','1')}catch(e){}render()}else $('ae').textContent='Wrong password. Try again.'}
+const bars=(o,fmt=v=>v)=>{const m=Math.max(1,...Object.values(o));return Object.entries(o).map(([k,v])=>`<div class="bar"><span>${k}</span><div style="width:${v/m*60}%"></div>${fmt(v)}</div>`).join('')||'<p class="mut">No data yet.</p>'};
+function dash(){const ok=db.bookings.filter(b=>b.status=='Confirmed'),rev=ok.reduce((s,b)=>s+b.total,0),pax=ok.reduce((s,b)=>s+b.n,0),lf=db.flights.reduce((s,f)=>s+f.sold/f.seats,0)/Math.max(1,db.flights.length)*100;
+ const ra={},rt={},days={};ok.forEach(b=>{ra[AL[b.fl.al]]=(ra[AL[b.fl.al]]||0)+b.total;const k=b.fl.from+' to '+b.fl.to;rt[k]=(rt[k]||0)+b.n});
+ for(let i=6;i>=0;i--)days[iso(addD(new Date(),-i))]=0;ok.forEach(b=>{if(b.created in days)days[b.created]++});
+ const top=Object.fromEntries(Object.entries(rt).sort((a,b)=>b[1]-a[1]).slice(0,6)),mx=Math.max(1,...Object.values(days));
+ return `<div class="kpis"><div class="card">Revenue<b>${peso(rev)}</b></div><div class="card">Bookings<b>${ok.length}</b></div><div class="card">Passengers<b>${pax}</b></div><div class="card">Avg load factor<b>${lf.toFixed(0)}%</b></div><div class="card">Cancelled<b>${db.bookings.length-ok.length}</b></div></div>
+<div class="two"><div class="card"><h3>Revenue by airline</h3>${bars(ra,peso)}</div><div class="card"><h3>Top routes (passengers)</h3>${bars(top)}</div></div>
+<div class="card" style="margin-top:12px"><h3>Bookings, last 7 days</h3><div class="col">${Object.entries(days).map(([d,v])=>`<div><i style="height:${v/mx*100}px"></i>${v}<br>${d.slice(5)}</div>`).join('')}</div></div>`}
+function flights(){const q=(S.fq||'').toLowerCase(),L=db.flights.filter(f=>(f.no+f.from+f.to+f.date).toLowerCase().includes(q)).sort((a,b)=>a.date.localeCompare(b.date)||a.dep.localeCompare(b.dep));
+ return `<div class="card"><h3>Add a flight</h3><div class="grid"><label>Airline<select id="aa">${Object.entries(AL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label><label>Flight no.<input id="an" placeholder="5J999"></label><label>From<select id="af">${opts('MNL')}</select></label><label>To<select id="at">${opts('CEB')}</select></label><label>Date<input id="ad" type="date"></label><label>Departure<input id="ah" type="time" value="08:00"></label><label>Minutes<input id="am" type="number" value="80"></label><label>Price (₱)<input id="ap" type="number" value="1800"></label></div><br><button class="pri" onclick="addF()">Add flight</button> <span id="fe" class="err"></span></div>
+<label style="margin:12px 0">Search flights<input value="${esc(S.fq)}" placeholder="Flight no., airport or date" onchange="S.fq=this.value;render()"></label>
+<div class="card scroll"><table><tr><th>Flight</th><th>Route</th><th>Date</th><th>Dep</th><th>Price</th><th>Sold</th><th>Status</th><th></th></tr>${L.slice(0,60).map(f=>`<tr><td>${f.no}</td><td>${f.from} to ${f.to}</td><td>${f.date}</td><td>${f.dep}</td><td><input type="number" value="${f.price}" onchange="editF('${f.id}','price',+this.value)"></td><td>${f.sold}/${f.seats}</td><td><select onchange="editF('${f.id}','status',this.value)">${['On time','Delayed','Cancelled'].map(s=>`<option${s==f.status?' selected':''}>${s}</option>`).join('')}</select></td><td><button class="dng" onclick="delF('${f.id}')">Delete</button></td></tr>`).join('')}</table><p class="mut">Showing ${Math.min(60,L.length)} of ${L.length}. Changes show on the client side immediately.</p></div>`}
+function editF(id,k,v){const f=db.flights.find(x=>x.id==id);f[k]=v;save()}
+function delF(id){db.flights=db.flights.filter(f=>f.id!=id);save();render()}
+function addF(){const g=i=>$(i).value,no=g('an').trim().toUpperCase();if(!no||!g('ad'))return $('fe').textContent='Enter a flight number and date.';if(g('af')==g('at'))return $('fe').textContent='Origin and destination must differ.';
+ db.flights.push({id:no+g('ad'),al:g('aa'),no,from:g('af'),to:g('at'),date:g('ad'),dep:g('ah'),dur:+g('am'),price:+g('ap'),seats:180,sold:0,status:'On time'});save();render()}
+function sched(){return `<div class="card"><h3>Automatic schedule feed</h3><p class="mut">Airline schedules arrive here and go live on the client side. This demo simulates the feed; connect a real airline or GDS API in <code>autoSync()</code> later.</p>
+<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" style="width:auto" ${db.auto?'checked':''} onchange="db.auto=this.checked;save()"> Auto-receive schedules every time the system opens (keeps 14 days ahead)</label><br>
+<div class="two"><label>Airline<select id="sa"><option value="">All airlines</option>${Object.entries(AL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label><label>Days ahead<input id="sd" type="number" value="30"></label></div><br><button class="pri" onclick="syncNow()">Receive schedule now</button></div>
+<div class="card" style="margin-top:12px"><h3>Import schedule (CSV)</h3><p class="mut">One flight per line: airline, flight no., from, to, date, time, minutes, price, seats</p><textarea id="csv" rows="4" placeholder="5J,5J777,MNL,BCD,2026-12-20,07:30,75,1650,180"></textarea><br><br><button onclick="impCSV()">Import flights</button> <span id="ce"></span></div>
+<div class="card" style="margin-top:12px"><h3>Feed log</h3>${db.log.slice(0,10).map(l=>`<div>${esc(l)}</div>`).join('')||'<span class="mut">Nothing received yet.</span>'}</div>`}
+function syncNow(){const al=$('sa').value,n=gen(new Date(),+$('sd').value||30,new Set(db.flights.map(f=>f.id)),al);db.flights.push(...n);db.log.unshift(new Date().toLocaleString()+' · '+(al?AL[al]:'All airlines')+' sent '+n.length+' flights');save();render()}
+function impCSV(){let n=0;$('csv').value.split('\n').forEach(l=>{const c=l.split(',').map(s=>s.trim());if(c.length<9||!AL[c[0]]||!AP[c[2]]||!AP[c[3]])return;const id=c[1]+c[4];if(db.flights.some(f=>f.id==id))return;db.flights.push({id,al:c[0],no:c[1],from:c[2],to:c[3],date:c[4],dep:c[5],dur:+c[6],price:+c[7],seats:+c[8],sold:0,status:'On time'});n++});
+ db.log.unshift(new Date().toLocaleString()+' · CSV import added '+n+' flights');save();render()}
+function bks(){const L=[...db.bookings].reverse().slice(0,80);return `<div class="card scroll"><table><tr><th>Ref</th><th>Flight</th><th>Route</th><th>Date</th><th>Pax</th><th>Total</th><th>Contact</th><th>Status</th><th></th></tr>${L.map(b=>`<tr><td>${b.ref}</td><td>${b.fl.no}</td><td>${b.fl.from} to ${b.fl.to}</td><td>${b.fl.date}</td><td>${b.n}</td><td>${peso(b.total)}</td><td>${esc(b.email)}</td><td>${b.status}</td><td>${b.status=='Confirmed'?`<button class="dng" onclick="cancelB('${b.ref}')">Cancel</button>`:''}</td></tr>`).join('')}</table></div>`}
+
+const V={home,results,book,done,trips,admin};
+function render(){const h=location.hash.slice(1)||'home';$('app').innerHTML=(V[h]||home)();const s=$('app').querySelector('script');if(s)eval(s.textContent)}
+window.onhashchange=render;render();
+</script></body></html>
